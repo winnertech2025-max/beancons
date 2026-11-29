@@ -11,7 +11,7 @@ test('Memory Home theme and card input keep the active round stable', async ({ p
   const point = async (x: number, y: number) => { const b = await canvas.boundingBox(); if (!b) throw new Error('Canvas missing'); await page.mouse.click(b.x + x / 1536 * b.width, b.y + y / 1024 * b.height) }
 
   // Choose the actual Animals theme, then use two physical card positions.
-  await point(485, 370)
+  await point(244, 522)
   await expect.poll(() => page.evaluate(() => window.__HAPPY_FARM_QA__?.objects('MemoryHome').some(object => object.labels?.includes('NGÔI NHÀ · ĐỘNG VẬT · LEVEL 1')))).toBe(true)
   await point(485, 390); await page.waitForTimeout(280)
   await point(1050, 390); await page.waitForTimeout(1_100)

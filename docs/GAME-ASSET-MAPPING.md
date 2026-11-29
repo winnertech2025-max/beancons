@@ -50,6 +50,7 @@ Before adding any visible object, panel, icon, animal, or character:
 | Source | Local asset | Used by | Purpose | Status |
 |---|---|---|---|---|
 | Flashcard root `BE107...` | `public/assets/drive/memory/flashcard-back.png` | Ngôi nhà | Approved Beacon English **card back** | In use |
+| Flashcard root derivative | `public/assets/drive/memory/flashcard-back-transparent.png` | Ngôi nhà | Alpha-preserving display derivative of the approved card back; removes its opaque black export corners without changing the illustration | In use |
 | Flashcard → Động vật → Level 2 | `memory/animal-l2-1..4.png` | Ngôi nhà → Động vật | Cow, Pig, Chicken, Goat fronts | In use |
 | Flashcard → Thực vật → Level 2 | `memory/plant-l2-1..3.png` | Ngôi nhà → Thực vật / Tổng hợp | Pumpkin, Tomato, Carrot fronts | In use |
 | Flashcard → Đồ vật trong nhà | — | Ngôi nhà → Đồ vật trong nhà | The supplied Drive folder was empty when inspected | Missing — the game labels this set as awaiting flashcards rather than substituting made-up art |
