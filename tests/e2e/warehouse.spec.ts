@@ -27,9 +27,11 @@ test('Farm Delivery uses supplied art through ready, preparation, truck loading,
   await page.screenshot({ path: testInfo.outputPath('warehouse-prepare-complete.png') })
   await point(768, 875); await page.waitForTimeout(450); await page.screenshot({ path: testInfo.outputPath('warehouse-delivery.png') })
   const b = await canvas.boundingBox(); if (!b) throw new Error('Canvas missing')
-  for (let i = 0; i < 5; i++) {
-    const x = 300 + i * 120
-    await page.mouse.move(b.x + x / 1536 * b.width, b.y + 832 / 1024 * b.height)
+  const cowGoods: Array<[number, number]> = [[376,813],[410,813],[444,813],[158,813],[192,813]]
+  // An invalid drop must return to the tray before the real loading pass.
+  await page.mouse.move(b.x + 376 / 1536 * b.width,b.y + 813 / 1024 * b.height); await page.mouse.down(); await page.mouse.move(b.x + 520 / 1536 * b.width,b.y + 600 / 1024 * b.height,{steps:6}); await page.mouse.up(); await page.waitForTimeout(240)
+  for (const [x,y] of cowGoods) {
+    await page.mouse.move(b.x + x / 1536 * b.width, b.y + y / 1024 * b.height)
     await page.mouse.down(); await page.waitForTimeout(35); await page.mouse.move(b.x + 900 / 1536 * b.width, b.y + 510 / 1024 * b.height, { steps: 8 }); await page.waitForTimeout(35); await page.mouse.up()
   }
   // Capture the loaded truck before the success page replaces it. This is a
@@ -62,16 +64,23 @@ test('each Warehouse order shows only the goods printed on its selected card', a
   for (const [x, expected] of orders) {
     await page.evaluate(() => window.__HAPPY_FARM_QA__?.start('Warehouse'))
     await page.waitForTimeout(300); await point(768, 600); await page.waitForTimeout(400); await point(1055, 760); await page.waitForTimeout(400)
-    await point(x, 500); await page.waitForTimeout(450)
+    await expect.poll(() => page.evaluate(() => window.__HAPPY_FARM_QA__?.objects('Warehouse').some(object => object.labels?.includes('ĐƠN HÀNG GIAO HÀNG')))).toBe(true)
+    await point(x, 500)
+    await expect.poll(() => page.evaluate(() => window.__HAPPY_FARM_QA__?.objects('Warehouse').some(object => object.labels?.includes('CHUẨN BỊ HÀNG HÓA')))).toBe(true)
     for (const [itemX, itemY] of [[529,340],[686,340],[842,340],[990,340],[508,500],[646,500],[775,500],[904,500],[1038,500]]) await point(itemX, itemY)
-    await point(768, 875); await page.waitForTimeout(450)
+    await expect.poll(() => page.evaluate(() => window.__HAPPY_FARM_QA__?.objects('Warehouse').some(object => object.text === '9 / 9 vật phẩm đã khám phá'))).toBe(true)
+    await point(768, 875)
+    await expect.poll(() => page.evaluate(() => window.__HAPPY_FARM_QA__?.objects('Warehouse').some(object => object.texture?.startsWith('wh-header-')))).toBe(true)
     const shown = await page.evaluate(() => window.__HAPPY_FARM_QA__?.objects('Warehouse').flatMap(object => object.texture ? [object.texture] : []).filter(texture => ['wh-delivery-milk', 'wh-delivery-carrot', 'wh-delivery-egg', 'wh-delivery-worm'].includes(texture)).sort())
     expect(shown).toEqual([...expected].sort())
     if (x === 935) await page.screenshot({ path: testInfo.outputPath('warehouse-sheep-one-egg.png') })
     const box = await canvas.boundingBox(); if (!box) throw new Error('Canvas missing')
-    const startX = 540 - (expected.length - 1) * 60
-    for (let i = 0; i < expected.length; i++) {
-      await page.mouse.move(box.x + (startX + i * 120) / 1536 * box.width, box.y + 832 / 1024 * box.height)
+    const baseX:Record<string,number>={'wh-delivery-carrot':175,'wh-delivery-milk':410,'wh-delivery-egg':650,'wh-delivery-worm':890}
+    const totals=new Map<string,number>(); expected.forEach(texture=>totals.set(texture,(totals.get(texture)??0)+1)); const seen=new Map<string,number>()
+    for (const texture of expected) {
+      const occurrence=seen.get(texture)??0; seen.set(texture,occurrence+1)
+      const x=baseX[texture]+(occurrence-(totals.get(texture)!-1)/2)*34
+      await page.mouse.move(box.x + x / 1536 * box.width, box.y + 813 / 1024 * box.height)
       await page.mouse.down(); await page.mouse.move(box.x + 900 / 1536 * box.width, box.y + 510 / 1024 * box.height, { steps: 8 }); await page.mouse.up(); await page.waitForTimeout(70)
     }
     await expect.poll(() => page.evaluate(() => window.__HAPPY_FARM_QA__?.objects('Warehouse').some(object => object.labels?.includes('DELIVERY SUCCESS!'))), { timeout: 6_000 }).toBe(true)

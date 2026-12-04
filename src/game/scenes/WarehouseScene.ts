@@ -5,17 +5,17 @@ import { playSfx, speakBilingual } from '../systems/AudioManager'
 import { useFarmStore } from '../../store/gameStore'
 
 type DeliveryItem = 'milk' | 'carrot' | 'egg' | 'worm'
-type DeliveryOrder = { id: 'chicken' | 'cow' | 'sheep' | 'fish'; card: string; items: DeliveryItem[] }
+type DeliveryOrder = { id: 'chicken' | 'cow' | 'sheep' | 'fish'; card: string; header: string; items: DeliveryItem[] }
 
 // These requirements deliberately mirror the text baked into the latest
 // supplied Drive order cards. The written script currently disagrees for Cow,
 // Sheep and Fish; see SCRIPT-ISSUES.md rather than silently mixing a displayed
 // order with unrelated draggable goods.
 const DELIVERY_ORDERS: DeliveryOrder[] = [
-  { id: 'chicken', card: 'wh-order-chicken', items: ['milk'] },
-  { id: 'cow', card: 'wh-order-cow', items: ['milk', 'milk', 'milk', 'carrot', 'carrot'] },
-  { id: 'sheep', card: 'wh-order-sheep', items: ['egg'] },
-  { id: 'fish', card: 'wh-order-fish', items: ['worm', 'worm', 'worm'] },
+  { id: 'chicken', card: 'wh-order-chicken', header: 'wh-header-chicken', items: ['milk'] },
+  { id: 'cow', card: 'wh-order-cow', header: 'wh-header-cow', items: ['milk', 'milk', 'milk', 'carrot', 'carrot'] },
+  { id: 'sheep', card: 'wh-order-sheep', header: 'wh-header-sheep', items: ['egg'] },
+  { id: 'fish', card: 'wh-order-fish', header: 'wh-header-fish', items: ['worm', 'worm', 'worm'] },
 ]
 const DELIVERY_ITEMS: Record<DeliveryItem, { texture: string; label: string }> = {
   milk: { texture: 'wh-delivery-milk', label: 'Milk · Sữa' },
@@ -42,14 +42,18 @@ export class WarehouseScene extends BaseScene {
     a('wh-ready-bg', 'Are u ready', '67AAD3A5-1271-4CA6-AA54-DF8B9DE3E4BF.png')
     a('wh-ready-board', 'Are u ready', 'IMG_7232.PNG'); a('wh-truck', 'Are u ready', '740C705C-D7C1-489D-9785-C21EEF7F7AD2.png')
     a('wh-yes', 'Are u ready', 'IMG_7168.PNG'); a('wh-exit', 'Are u ready', '7C0E205C-22DB-4C4C-8549-86F6DC0F70A3.png')
-    // The supplied Warehouse NPC is an opaque white-background export. Use the
-    // matching transparent female pose already supplied for the game so the
-    // welcome scene remains visually integrated with its illustrated barn.
-    a('wh-welcome-bg', 'Chào mừng (2)', 'Backround.png'); if (!this.textures.exists('drive-girl-welcome')) this.load.image('drive-girl-welcome', '/assets/drive/npc/girl/welcome.png'); a('wh-speech', 'Chào mừng (2)', 'Thoại.png'); a('wh-go', 'Chào mừng (2)', 'Let’s go.png')
+    // `2.JPG` is the client's approved, fully composed Warehouse welcome:
+    // large farmer, large bilingual speech and large CTA in one authored frame.
+    if (!this.textures.exists('wh-welcome-composite')) this.load.image('wh-welcome-composite', `${this.p}2.JPG`)
     a('wh-orders-bg', 'đơn hàng giao (3)', 'Backround.png')
     a('wh-prepare-bg', 'Chuẩn bị hàng hoá', 'D702734A-7A68-408F-925F-5413DEC0F5CE.png'); a('wh-shelf', 'Chuẩn bị hàng hoá', 'IMG_7221.PNG'); a('wh-pumpkin', 'Chuẩn bị hàng hoá', 'IMG_7173.PNG')
     a('wh-delivery-bg', 'Giao hàng (5)', 'Backround.png'); a('wh-load-truck', 'Giao hàng (5)', 'Xe tải.PNG')
+    a('wh-clock', 'Giao hàng (5)', 'Đồng hồ tính giờ.png')
+    a('wh-header-chicken', 'Giao hàng (5)', 'Giao hàng cho gà.png'); a('wh-header-cow', 'Giao hàng (5)', 'Giao hàng cho bò.png'); a('wh-header-sheep', 'Giao hàng (5)', 'Giao hàng cho cừu.png'); a('wh-header-fish', 'Giao hàng (5)', 'Giao hàng cho cá.png')
     a('wh-delivery-milk', 'Giao hàng (5)', 'Sữa.png'); a('wh-delivery-carrot', 'Giao hàng (5)', 'Carot.png'); a('wh-delivery-egg', 'Giao hàng (5)', 'Trứng.PNG'); a('wh-delivery-worm', 'Giao hàng (5)', 'Sâu.png')
+    // Separate keys let the visual inventory keep all six categories visible
+    // while QA can still distinguish the draggable goods required by an order.
+    a('wh-tray-milk', 'Giao hàng (5)', 'Sữa.png'); a('wh-tray-carrot', 'Giao hàng (5)', 'Carot.png'); a('wh-tray-egg', 'Giao hàng (5)', 'Trứng.PNG'); a('wh-tray-worm', 'Giao hàng (5)', 'Sâu.png'); a('wh-tray-corn', 'Giao hàng (5)', 'Bắp.png'); a('wh-tray-grass', 'Giao hàng (5)', 'Cỏ.PNG')
     a('wh-order-chicken', 'Giao hàng (5)', 'Order của gà.PNG'); a('wh-order-cow', 'Giao hàng (5)', 'Order của bò.PNG'); a('wh-order-sheep', 'Giao hàng (5)', 'Order của cừu.PNG'); a('wh-order-fish', 'Giao hàng (5)', 'Order của cá.PNG')
     a('wh-success-bg', 'Giao hàng thành công', '8BBFE057-455C-43B4-A2CA-7277391E179C.png'); a('wh-fish', 'Giao hàng thành công', '9420D4D8-18C6-4DDB-B219-9C0C627BA787.png'); a('wh-next', 'Giao hàng thành công', 'A6FA9FB6-1B96-4BE6-A02A-30784182C6EF.png')
   }
@@ -82,13 +86,16 @@ export class WarehouseScene extends BaseScene {
     this.add.image(760, 232, 'wh-truck').setDisplaySize(430, 286); this.add.image(768, 493, 'wh-ready-board').setDisplaySize(500, 400)
     this.artButton('wh-yes', 768, 600, 300, () => { speakBilingual("Let's deliver food to farm animals!", 'Cùng giao hàng cho các bạn động vật nhé!'); this.changePage(() => this.welcome()) })
   }
-  private welcome() { this.clear(); this.bg('wh-welcome-bg', 'NHÀ KHO · FARM DELIVERY', 'Giao thức ăn đến các bạn động vật')
-    this.add.image(390, 635, 'drive-girl-welcome').setDisplaySize(370, 420); this.add.image(930, 365, 'wh-speech').setDisplaySize(620, 310)
+  private welcome() { this.clear()
+    this.add.image(768, 512, 'wh-welcome-composite').setDisplaySize(1536, 1024)
+    this.backButton('FarmMap'); this.soundToggle()
     speakBilingual('Hello! Can you help me deliver food to the farm animals?', 'Xin chào! Bé có thể giúp bác giao thức ăn cho các con vật không?')
-    // The authored CTA is a very wide 3:1 illustration. Preserve that aspect
-    // ratio and keep it in the clear lower-right area; using a square display
-    // size here was the source of the giant cropped button in the UI.
-    this.artButton('wh-go', 1055, 760, 380, () => this.changePage(() => this.orders()))
+    // Keep the approved composite visually intact and place the real input hit
+    // area exactly over its large baked-in Let's Go button.
+    const go=this.add.rectangle(1055,760,690,235,0xffffff,.001).setInteractive({useHandCursor:true})
+    go.on('pointerover',()=>this.tweens.add({targets:go,alpha:.09,duration:100}))
+    go.on('pointerout',()=>this.tweens.add({targets:go,alpha:.001,duration:100}))
+    go.on('pointerdown',()=>{playSfx('tap');this.changePage(()=>this.orders())})
   }
   private orders() { this.clear(); this.bg('wh-orders-bg', 'ĐƠN HÀNG GIAO HÀNG', 'Chạm một đơn để xem bạn nào cần thức ăn')
     const x = [255, 595, 935, 1275]; DELIVERY_ORDERS.forEach((order, i) => {
@@ -124,40 +131,70 @@ export class WarehouseScene extends BaseScene {
     })
   }
   private showLoadButton() { const b = this.add.image(768, 875, 'wh-yes').setDisplaySize(360, 120).setInteractive({useHandCursor:true}); this.tweens.add({ targets: b, scaleX: b.scaleX * 1.05, scaleY: b.scaleY * 1.05, duration: 500, yoyo: true, repeat: -1 }); b.on('pointerdown', () => this.changePage(() => this.delivery())) }
-  private delivery() { this.clear(); this.bg('wh-delivery-bg', 'GIAO HÀNG', 'Kéo đúng hàng vào các ô trên xe trước khi hết 05:00')
+  private delivery() { this.clear(); this.add.image(768,512,'wh-delivery-bg').setDisplaySize(1536,1024); this.backButton('FarmMap'); this.soundToggle(1415,178)
     const order = DELIVERY_ORDERS[this.selected]
     this.loaded = 0
-    this.add.image(945, 515, 'wh-load-truck').setDisplaySize(700, 388); this.add.text(270, 220, 'Đơn đang giao', {fontFamily:'Nunito',fontSize:'34px',fontStyle:'bold',color:'#fff9d4',stroke:'#704019',strokeThickness:7}).setOrigin(.5)
-    this.add.image(270, 440, order.card).setDisplaySize(225, 338); const timer = this.add.text(265, 694, '05:00', {fontFamily:'Nunito',fontSize:'41px',fontStyle:'bold',color:'#fff5b1',stroke:'#704019',strokeThickness:7}).setOrigin(.5)
+    this.add.image(780,100,order.header).setDisplaySize(790,263)
+    this.add.image(1355,92,'wh-clock').setDisplaySize(330,110)
+    this.add.image(980,445,'wh-load-truck').setDisplaySize(760,422)
+    this.add.image(235,455,order.card).setDisplaySize(270,405)
+    // The supplied inventory-strip PNG contains a baked opaque black upper
+    // half. Build the same friendly six-cell tray from the supplied item art
+    // so the truck remains visible and the layout stays clean at every ratio.
+    const tray = this.add.graphics().setDepth(2)
+    tray.fillStyle(0xf39b21, .98).lineStyle(7, 0x9b4b13, 1).fillRoundedRect(27, 730, 1482, 270, 42).strokeRoundedRect(27, 730, 1482, 270, 42)
+    tray.lineStyle(5, 0xffd56b, 1).strokeRoundedRect(40, 743, 1456, 244, 33)
+    const trayGoods = [
+      { kind: 'carrot' as DeliveryItem, en: 'CARROT', vi: 'Cà rốt', texture: 'wh-tray-carrot' },
+      { kind: 'milk' as DeliveryItem, en: 'MILK', vi: 'Sữa', texture: 'wh-tray-milk' },
+      { kind: 'egg' as DeliveryItem, en: 'EGG', vi: 'Trứng', texture: 'wh-tray-egg' },
+      { kind: 'worm' as DeliveryItem, en: 'WORM', vi: 'Sâu', texture: 'wh-tray-worm' },
+      { en: 'CORN', vi: 'Ngô', texture: 'wh-tray-corn' },
+      { en: 'GRASS', vi: 'Cỏ', texture: 'wh-tray-grass' },
+    ]
+    const trayCenters = [175, 410, 650, 890, 1130, 1370]
+    trayGoods.forEach((good, index) => {
+      const x = trayCenters[index]
+      tray.fillStyle(0xfff6ce, 1).lineStyle(4, 0xe9a53a, 1).fillRoundedRect(x - 108, 754, 216, 220, 28).strokeRoundedRect(x - 108, 754, 216, 220, 28)
+      this.add.image(x, 806, good.texture).setDisplaySize(78, 78).setDepth(3)
+      this.add.text(x, 862, good.en, { fontFamily: 'Nunito', fontSize: '24px', fontStyle: 'bold', color: '#6c2413' }).setOrigin(.5).setDepth(3)
+      this.add.text(x, 891, good.vi, { fontFamily: 'Nunito', fontSize: '20px', fontStyle: 'bold', color: '#7b321c' }).setOrigin(.5).setDepth(3)
+    })
+    const timer = this.add.text(1405,92,'05:00',{fontFamily:'Nunito',fontSize:'35px',fontStyle:'bold',color:'#6c2413',stroke:'#fff8dd',strokeThickness:3}).setOrigin(.5)
     let left = 300; this.timerEvent = this.time.addEvent({ delay: 1000, repeat: 299, callback: () => { left--; timer.setText(`${String(Math.floor(left / 60)).padStart(2,'0')}:${String(left % 60).padStart(2,'0')}`); if (!left) this.failure() } })
-    const startX = 540 - (order.items.length - 1) * 60
+    const itemHomes:Record<DeliveryItem,[number,number]>={carrot:[175,813],milk:[410,813],egg:[650,813],worm:[890,813]}
+    const counts=new Map<DeliveryItem,number>()
+    order.items.forEach(kind=>counts.set(kind,(counts.get(kind)??0)+1))
+    ;(['carrot','milk','egg','worm'] as DeliveryItem[]).forEach(kind=>this.add.text(itemHomes[kind][0],940,`×${counts.get(kind)??0}`,{fontFamily:'Nunito',fontSize:'21px',fontStyle:'bold',color:'#fff',backgroundColor:'#e63225',padding:{x:10,y:3},stroke:'#9d2117',strokeThickness:3}).setOrigin(.5).setDepth(6))
+    ;[1130,1370].forEach(x=>this.add.text(x,940,'×0',{fontFamily:'Nunito',fontSize:'21px',fontStyle:'bold',color:'#fff',backgroundColor:'#e63225',padding:{x:10,y:3},stroke:'#9d2117',strokeThickness:3}).setOrigin(.5).setDepth(6))
     // Centres measured from the five dashed cargo cells in the supplied truck
     // PNG after it is rendered at 700 × 388 at (945, 515).  The old linear
     // `760 + loaded * 93, 510` path put every item across one imaginary row,
     // leaving the real cells visibly off-centre and overlapping their borders.
-    const cargoSlots: Array<[number, number]> = [[739, 438], [852, 438], [965, 438], [796, 543], [909, 543]]
-    order.items.forEach((kind, i) => {
-      const { texture, label } = DELIVERY_ITEMS[kind]; const homeX = startX + i * 120
-      const item = this.add.image(homeX, 832, texture).setDisplaySize(80, 80).setInteractive({ useHandCursor: true })
-      const caption = this.add.text(homeX, 903, label, { fontFamily: 'Nunito', fontSize: '13px', fontStyle: 'bold', color: '#fff', stroke: '#704019', strokeThickness: 4 }).setOrigin(.5)
+    const cargoSlots: Array<[number, number]> = [[754, 385], [878, 385], [1002, 385], [816, 500], [940, 500]]
+    const itemIndex=new Map<DeliveryItem,number>()
+    order.items.forEach((kind) => {
+      const { texture } = DELIVERY_ITEMS[kind]; const occurrence=itemIndex.get(kind)??0; itemIndex.set(kind,occurrence+1)
+      const [baseX,homeY]=itemHomes[kind]; const homeX=baseX+(occurrence-(counts.get(kind)!-1)/2)*34
+      const item = this.add.image(homeX,homeY,texture).setDisplaySize(66,66).setInteractive({ useHandCursor: true }).setDepth(7)
       item.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
         if (this.locked || !item.input?.enabled) return
         playSfx('tap')
         const move = (p: Phaser.Input.Pointer) => item.setPosition(p.x, p.y)
         const finish = (p: Phaser.Input.Pointer) => {
           this.input.off('pointermove', move)
-          if (p.x > 720 && p.x < 1240 && p.y > 340 && p.y < 660) {
-            item.disableInteractive(); caption.destroy()
+          if (p.x > 680 && p.x < 1190 && p.y > 290 && p.y < 580) {
+            item.disableInteractive()
             const [slotX, slotY] = cargoSlots[this.loaded]
             this.tweens.add({ targets: item, x: slotX, y: slotY, duration: 180, ease: 'Back.Out' })
             this.loaded++; playSfx('drop')
             if (this.loaded === order.items.length) this.success()
-          } else this.tweens.add({ targets: item, x: homeX, y: 832, duration: 180 })
+          } else this.tweens.add({ targets: item, x: homeX, y: homeY, duration: 180 })
         }
         this.input.on('pointermove', move); this.input.once('pointerup', finish); move(pointer)
       })
     })
-    this.add.text(930, 765, `Kéo ${order.items.length} món hàng đúng theo đơn lên xe`, {fontFamily:'Nunito',fontSize:'24px',fontStyle:'bold',color:'#fff9d4',stroke:'#704019',strokeThickness:6}).setOrigin(.5)
+    this.add.text(980,675,`Kéo đủ ${order.items.length} món theo đơn vào đúng ô trên xe`,{fontFamily:'Nunito',fontSize:'22px',fontStyle:'bold',color:'#fff9d4',stroke:'#704019',strokeThickness:6}).setOrigin(.5)
   }
   private failure() { if (this.locked) return; this.locked = true; useFarmStore.getState().spend(1); playSfx('error'); speakBilingual('Time is up. Try again!', 'Hết giờ rồi. Bé bị trừ 1 ngôi sao, mình thử lại nhé!'); this.time.delayedCall(1300, () => this.changePage(() => this.orders())) }
   private success() { if (this.locked) return; this.locked = true; const order = DELIVERY_ORDERS[this.selected]; this.delivered.add(order.id); useFarmStore.getState().reward(`warehouse-delivery:${order.id}`, 1); playSfx('success'); speakBilingual('Delivery success!', 'Giao hàng thành công!'); this.time.delayedCall(1200, () => this.changePage(() => { this.clear(); this.bg('wh-success-bg', 'DELIVERY SUCCESS!', `Đơn ${this.delivered.size}/${DELIVERY_ORDERS.length} đã giao · Bé nhận 1 ngôi sao`); this.add.image(530, 580, 'wh-fish').setDisplaySize(300, 300); this.artButton('wh-next', 1000, 780, 320, () => this.changePage(() => this.delivered.size === DELIVERY_ORDERS.length ? this.complete() : this.orders())) })) }
