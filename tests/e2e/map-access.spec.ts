@@ -1,5 +1,12 @@
 import { expect, test } from '@playwright/test'
 
+test('Farm Map portrait viewport presents the rotate instruction', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/', { waitUntil: 'commit' })
+  await expect(page.getByText('Hãy xoay ngang màn hình')).toBeVisible({ timeout: 20_000 })
+  await page.screenshot({ path: testInfo.outputPath('map-portrait-rotate.png') })
+})
+
 test('every illustrated Farm Map destination is available without completion gating', async ({ page }, testInfo) => {
   // Seven Phaser scenes stream their own illustration bundles. On the supported
   // macOS browser this full visual pass can exceed one minute even though every
@@ -32,8 +39,12 @@ test('every illustrated Farm Map destination is available without completion gat
   ]
   await page.evaluate(() => window.__HAPPY_FARM_QA__?.start('FarmMap'))
   await page.waitForTimeout(250)
-  await expect.poll(() => page.evaluate(() => window.__HAPPY_FARM_QA__?.objects('FarmMap').filter(object => object.texture?.startsWith('map-sign-')).length ?? 0)).toBe(6)
+  await expect.poll(() => page.evaluate(() => window.__HAPPY_FARM_QA__?.objects('FarmMap').filter(object => object.texture?.startsWith('map-sign-')).length ?? 0)).toBe(7)
   await page.screenshot({ path: testInfo.outputPath('map-signs.png') })
+  await move(507, 515); await page.waitForTimeout(220)
+  await page.screenshot({ path: testInfo.outputPath('map-chicken-sign-hover.png') })
+  await move(757, 465); await page.waitForTimeout(220)
+  await page.screenshot({ path: testInfo.outputPath('map-pond-sign-hover.png') })
   await move(1190, 714); await page.waitForTimeout(220)
   await page.screenshot({ path: testInfo.outputPath('map-crop-sign-hover.png') })
   for (const [label, x, y, scene] of zones) {

@@ -356,3 +356,13 @@
 | Memory first visit | FIXED | Memory Home now loads six visible topic covers initially and streams only the remaining cards for the topic selected. This removed the Farm Map → House navigation delay; focused Map + Memory browser regression passed (2/2). |
 | Sheep full flow | OPEN | The focused full three-level Sheep regression still stops before its Level 2 completion CTA. This is retained as an open failure rather than reported as complete; the next pass must inspect the live scene state after wool collection and repair it before certification. |
 | Static checks | PASS | `npm run lint`, `npm run build`, and `git diff --check` passed. Vite still reports a 1.55 MB uncompressed entry chunk (422.78 KB gzip); code-splitting remains a performance follow-up. |
+
+# QA-MAP-006 — Pond sign and Chicken Barn sign placement (2026-12-04)
+
+| Check | Result | Evidence / limitation |
+|---|---|---|
+| Supplied Pond sign | PASS | Downloaded the newly supplied `bảng tên hồ nước.png` directly from the client Drive folder as `public/assets/drive/map-2026/pond-sign.png`. The source is an unaltered `1774×887` RGBA PNG and is rendered at the same `210×105` 2:1 ratio as the other map signs. |
+| Chicken Barn placement | PASS | Decoupled sign placement from the map hit-zone centre and moved the Chicken Barn sign left/up into the illustrated chicken enclosure. The clickable destination remains unchanged. Visual evidence: `test-results/artifacts/e2e-map-access-every-illus-d1c9b-e-without-completion-gating-desktop/map-chicken-sign-hover.png`. |
+| Pond placement and hover | PASS | The Pond sign replaces the former canvas text and sits over the upper-centre water area. Pointer hover retains the established yellow glow and 5.5% lift. Visual evidence: `test-results/artifacts/e2e-map-access-every-illus-d1c9b-e-without-completion-gating-desktop/map-signs.png` and `map-pond-sign-hover.png`. |
+| Browser interaction / requests | PASS | `npx playwright test tests/e2e/map-access.spec.ts --workers=1 --reporter=line` passed `2/2`: all seven real map destinations opened by pointer input, with no console errors or failed asset requests; the `390×844` portrait rotation guard also passed. Portrait evidence: `test-results/artifacts/e2e-map-access-Farm-Map-po-9fabc-ents-the-rotate-instruction-desktop/map-portrait-rotate.png`. |
+| Static checks | PASS | `npm run lint` and `npm run build` passed. Vite continues to report the pre-existing 1.55 MB entry chunk warning. |
