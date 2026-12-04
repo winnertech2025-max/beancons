@@ -376,6 +376,8 @@
 | Real pointer flow | PASS | Browser QA selected Animals, opened Level 1, started the round, matched all four shuffled cards through real canvas clicks, observed the completion state and verified automatic arrival at Level 2 preview. No console error or failed asset request was accepted. |
 | Portrait / static checks | PASS | `npx playwright test tests/e2e/memory.spec.ts --workers=1 --reporter=line` passed `2/2`, including the `390×844` rotate safeguard. `npm run lint`, `npm run build`, and `git diff --check` passed; the existing large-entry-chunk warning remains. |
 
+**Flashcard visual refinement:** Applied a real Gaussian blur and darker focus wash to the Memory Home illustration, replacing the visually noisy unfiltered scene behind the controls. The six topic choices are now compact rounded farm panels with warm borders, soft shadows, a green banner bed and a dedicated circular art area; redundant `CHỌN CHỦ ĐỀ` copy was removed. The level selector is now a rounded journey board with the supplied topic banner, a contained progress header, dimensional state tiles and clearer open/locked contrast. Real-pointer QA still completed topic → Level 1 → preview → shuffled round → success → automatic Level 2, and portrait remained guarded; `2/2` checks passed with no console errors or failed requests. Evidence: `test-results/artifacts/e2e-memory-Memory-Home-the-54486-eep-the-active-round-stable-desktop/memory-topics.png` and `memory-level-select.png`.
+
 # QA-WELCOME-005 — supplied CTA assets and composition overhaul (2026-12-04)
 
 | Check | Result | Evidence / limitation |

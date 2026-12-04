@@ -20,6 +20,7 @@ test('Memory Home theme and card input keep the active round stable', async ({ p
   const point = async (x: number, y: number) => { const b = await canvas.boundingBox(); if (!b) throw new Error('Canvas missing'); await page.mouse.click(b.x + x / 1536 * b.width, b.y + y / 1024 * b.height) }
 
   // Script 2026 requires topic → level → vocabulary preview → card round.
+  await page.screenshot({ path: testInfo.outputPath('memory-topics.png') })
   await point(465, 390)
   await page.waitForTimeout(350)
   await page.screenshot({ path: testInfo.outputPath('memory-level-select.png') })

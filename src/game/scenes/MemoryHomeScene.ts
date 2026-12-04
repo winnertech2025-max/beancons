@@ -33,9 +33,36 @@ export class MemoryHomeScene extends BaseScene {
   }
   create(){this.showThemes()}
   private clear(){this.time.removeAllEvents();this.tweens.killAll();this.cards=[];this.selected=[];this.locked=false;this.children.removeAll(true)}
-  private bg(){this.add.image(768,512,'memory-bg').setDisplaySize(1536,1024);this.add.rectangle(768,512,1536,1024,0x123d50,.22)}
+  private bg(){
+    const background=this.add.image(768,512,'memory-bg').setDisplaySize(1568,1046)
+    background.postFX?.addBlur(1,2,2,1.15,0xffffff,3)
+    this.add.rectangle(768,512,1536,1024,0x173f49,.34)
+  }
   private header(title:string,sub:string){this.title(title,sub);this.backButton('FarmMap');this.soundToggle()}
-  private showThemes(){this.clear();this.bg();this.header('NGÔI NHÀ · LẬT THẺ FLASHCARD','Chọn 1 trong 6 chủ đề · 09 level mỗi chủ đề');this.add.text(768,165,'Lật hai thẻ giống nhau để học từ mới!',{fontFamily:'Nunito',fontSize:'26px',fontStyle:'bold',color:'#fff9d4',stroke:'#315d71',strokeThickness:6}).setOrigin(.5);themes.forEach((t,i)=>{const x=465+(i%3)*305,y=390+Math.floor(i/3)*330;const plate=this.add.rectangle(0,0,270,290,0xfff7df,.98).setStrokeStyle(5,0x69b954),banner=this.add.image(0,-100,`banner-${t.id}`).setDisplaySize(228,76),art=this.add.image(0,0,`${t.id}-0`).setDisplaySize(135,135),label=this.add.text(0,108,t.title,{fontFamily:'Nunito',fontSize:'18px',fontStyle:'bold',align:'center',color:'#365b48',stroke:'#fff',strokeThickness:3,wordWrap:{width:245}}).setOrigin(.5),go=this.add.text(0,142,'CHỌN CHỦ ĐỀ',{fontFamily:'Nunito',fontSize:'16px',fontStyle:'bold',color:'#fff',stroke:'#397a3d',strokeThickness:5}).setOrigin(.5),button=this.add.container(x,y,[plate,banner,art,label,go]).setSize(270,290).setInteractive({useHandCursor:true});button.on('pointerover',()=>this.tweens.add({targets:button,scale:1.04,duration:120}));button.on('pointerout',()=>this.tweens.add({targets:button,scale:1,duration:120}));button.on('pointerdown',()=>this.selectTheme(t))})}
+  private roundedPanel(width:number,height:number,fill:number,stroke:number,alpha=1,radius=28){
+    const panel=this.add.graphics()
+    panel.fillStyle(0x173d35,.28).fillRoundedRect(-width/2+9,-height/2+12,width,height,radius)
+    panel.fillStyle(fill,alpha).fillRoundedRect(-width/2,-height/2,width,height,radius)
+    panel.lineStyle(5,stroke,1).strokeRoundedRect(-width/2,-height/2,width,height,radius)
+    return panel
+  }
+  private showThemes(){
+    this.clear();this.bg();this.header('NGÔI NHÀ · LẬT THẺ FLASHCARD','Chọn 1 trong 6 chủ đề · 09 level mỗi chủ đề')
+    this.add.text(768,163,'Chọn một chủ đề bé yêu thích',{fontFamily:'Nunito',fontSize:'25px',fontStyle:'bold',color:'#fff7cf',stroke:'#315d71',strokeThickness:6}).setOrigin(.5)
+    themes.forEach((t,i)=>{
+      const x=445+(i%3)*323,y=375+Math.floor(i/3)*310
+      const plate=this.roundedPanel(286,260,0xfff7df,0xe6a744,.98,26)
+      const ribbon=this.add.graphics().fillStyle(0x75bd52,1).fillRoundedRect(-126,-116,252,62,20)
+      const banner=this.add.image(0,-86,`banner-${t.id}`).setDisplaySize(230,77)
+      const halo=this.add.circle(0,27,78,0xe9f6d7,1).setStrokeStyle(4,0x9bc96b)
+      const art=this.add.image(0,27,`${t.id}-0`).setDisplaySize(145,145)
+      const label=this.add.text(0,111,t.title,{fontFamily:'Nunito',fontSize:'18px',fontStyle:'bold',align:'center',color:'#4e351d',wordWrap:{width:250}}).setOrigin(.5)
+      const button=this.add.container(x,y,[plate,ribbon,banner,halo,art,label]).setSize(286,260).setInteractive({useHandCursor:true})
+      button.on('pointerover',()=>this.tweens.add({targets:button,y:y-9,scale:1.035,duration:150,ease:'Back.Out'}))
+      button.on('pointerout',()=>this.tweens.add({targets:button,y,scale:1,duration:150,ease:'Sine.Out'}))
+      button.on('pointerdown',()=>this.selectTheme(t))
+    })
+  }
   private selectTheme(theme: Theme){
     this.theme=theme; this.level=1; playSfx('select')
     const pending=theme.words.map((word,index):[string,string]=>[`${theme.id}-${index}`,word.path]).filter(([key])=>!this.textures.exists(key))
@@ -50,22 +77,25 @@ export class MemoryHomeScene extends BaseScene {
     this.clear();this.bg();this.header(this.theme.title,'Chọn một level để bắt đầu')
     const completed=(level:number)=>useFarmStore.getState().completedActivities.includes(`memory:${this.theme!.id}:${level}`)
     const completedCount=Array.from({length:9},(_,index)=>index+1).filter(completed).length
-    this.add.rectangle(768,535,970,690,0xfff7df,.94).setStrokeStyle(6,0x69b954).setOrigin(.5)
-    this.add.text(768,220,`HÀNH TRÌNH 9 LEVEL  ·  ${completedCount}/9 ĐÃ HOÀN THÀNH`,{fontFamily:'Nunito',fontSize:'24px',fontStyle:'bold',color:'#365b48'}).setOrigin(.5)
-    this.add.rectangle(768,257,650,18,0xdde8d9,1).setStrokeStyle(2,0x8eb988)
-    if(completedCount)this.add.rectangle(443,257,650*completedCount/9,18,0x62c978,1).setOrigin(0,.5)
+    const journey=this.add.container(768,535,[this.roundedPanel(1010,650,0xfff4d6,0xe6a744,.96,38)])
+    journey.add(this.add.graphics().fillStyle(0x77bd54,1).fillRoundedRect(-430,-292,860,92,28))
+    journey.add(this.add.image(-354,-246,`banner-${this.theme.id}`).setDisplaySize(190,64))
+    journey.add(this.add.text(85,-270,'HÀNH TRÌNH 9 LEVEL',{fontFamily:'Nunito',fontSize:'27px',fontStyle:'bold',color:'#fff',stroke:'#397446',strokeThickness:5}).setOrigin(.5))
+    journey.add(this.add.text(85,-237,`${completedCount}/9 ĐÃ HOÀN THÀNH`,{fontFamily:'Nunito',fontSize:'17px',fontStyle:'bold',color:'#f8ffe8'}).setOrigin(.5))
+    journey.add(this.add.rectangle(85,-211,430,12,0xd9e7c9,1).setStrokeStyle(2,0x4e8f48))
+    if(completedCount)journey.add(this.add.rectangle(-130,-211,430*completedCount/9,12,0xffd15a,1).setOrigin(0,.5))
     for(let i=1;i<=9;i++){
-      const done=completed(i),unlocked=i===1||completed(i-1),x=490+((i-1)%3)*278,y=365+Math.floor((i-1)/3)*165
-      const fill=done?0xe7f8d9:unlocked?0xfff1b8:0xe7ece8,stroke=done?0x4aa84f:unlocked?0xf2a52f:0xa9b7ad
-      const card=this.add.rectangle(0,0,238,132,fill,1).setStrokeStyle(5,stroke)
-      const number=this.add.circle(-82,-8,34,done?0x57b85d:unlocked?0xffbd55:0xaab4ae)
+      const done=completed(i),unlocked=i===1||completed(i-1),x=490+((i-1)%3)*278,y=390+Math.floor((i-1)/3)*154
+      const fill=done?0xe4f6d5:unlocked?0xffe49a:0xe5e8e2,stroke=done?0x62aa4d:unlocked?0xe79a2d:0xa9b2aa
+      const card=this.roundedPanel(238,126,fill,stroke,1,22)
+      const number=this.add.circle(-82,-8,32,done?0x67b654:unlocked?0xf4ad3e:0xaeb7af).setStrokeStyle(3,0xffffff,.9)
       const numberText=this.add.text(-82,-8,String(i),{fontFamily:'Nunito',fontSize:'30px',fontStyle:'bold',color:'#fff',stroke:'#315d47',strokeThickness:3}).setOrigin(.5)
-      const title=this.add.text(-30,-30,`LEVEL ${i}`,{fontFamily:'Nunito',fontSize:'23px',fontStyle:'bold',color:unlocked?'#5e3416':'#68756d'}).setOrigin(0,.5)
-      const pairs=this.add.text(-30,4,`${i+1} CẶP THẺ`,{fontFamily:'Nunito',fontSize:'17px',fontStyle:'bold',color:unlocked?'#397a3d':'#7f8b84'}).setOrigin(0,.5)
-      const status=this.add.text(0,43,done?'✓ ĐÃ XONG':unlocked?'▶ SẴN SÀNG':'CHƯA MỞ',{fontFamily:'Nunito',fontSize:'15px',fontStyle:'bold',color:done?'#397a3d':unlocked?'#a45a13':'#7f8b84'}).setOrigin(.5)
+      const title=this.add.text(-34,-29,`LEVEL ${i}`,{fontFamily:'Nunito',fontSize:'22px',fontStyle:'bold',color:unlocked?'#5e3416':'#68756d'}).setOrigin(0,.5)
+      const pairs=this.add.text(-34,4,`${i+1} CẶP THẺ`,{fontFamily:'Nunito',fontSize:'16px',fontStyle:'bold',color:unlocked?'#397a3d':'#7f8b84'}).setOrigin(0,.5)
+      const status=this.add.text(0,42,done?'✓ ĐÃ XONG':unlocked?'▶ SẴN SÀNG':'● CHƯA MỞ',{fontFamily:'Nunito',fontSize:'14px',fontStyle:'bold',color:done?'#397a3d':unlocked?'#a45a13':'#7f8b84'}).setOrigin(.5)
       const button=this.add.container(x,y,[card,number,numberText,title,pairs,status]).setSize(238,132)
-      if(unlocked){button.setInteractive({useHandCursor:true});button.on('pointerover',()=>this.tweens.add({targets:button,scale:1.04,duration:120}));button.on('pointerout',()=>this.tweens.add({targets:button,scale:1,duration:120}));button.on('pointerdown',()=>{playSfx('tap');this.level=i;this.preview()})}
-      else button.setAlpha(.76)
+      if(unlocked){button.setInteractive({useHandCursor:true});button.on('pointerover',()=>this.tweens.add({targets:button,y:y-5,scale:1.035,duration:120}));button.on('pointerout',()=>this.tweens.add({targets:button,y,scale:1,duration:120}));button.on('pointerdown',()=>{playSfx('tap');this.level=i;this.preview()})}
+      else button.setAlpha(.82)
     }
     gameButton(this,768,930,'← CHỌN CHỦ ĐỀ',0xffbd55,()=>this.showThemes(),290)
   }
