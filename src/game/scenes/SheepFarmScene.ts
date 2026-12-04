@@ -4,7 +4,7 @@ import { gameButton } from '../objects/GameButton'
 import { playSfx, speakBilingual } from '../systems/AudioManager'
 import { useFarmStore } from '../../store/gameStore'
 
-type Stage = 'intro1'|'feed'|'done1'|'intro2'|'tools'|'shear'|'collect'|'done2'|'intro3'|'guide3'|'count'|'final'
+type Stage = 'intro1'|'hungry1'|'guide1'|'feed'|'done1'|'intro2'|'tools'|'shear'|'collect'|'done2'|'intro3'|'guide3'|'count'|'final'
 const ROOT = '/assets/drive/sheep/'
 const NUMBERS = [{n:1,en:'One',vi:'Một'},{n:2,en:'Two',vi:'Hai'},{n:3,en:'Three',vi:'Ba'},{n:4,en:'Four',vi:'Bốn'},{n:5,en:'Five',vi:'Năm'}]
 
@@ -22,6 +22,8 @@ export class SheepFarmScene extends BaseScene {
     const image = (key: string, folder: string, file: string) => { if (!this.textures.exists(key)) this.load.image(key, `${ROOT}${folder}/${file}`) }
     image('s-bg','1 cho cừu ăn','Backround.png'); image('s-sheep','1 cho cừu ăn','Cừu.PNG'); image('s-l1','1 cho cừu ăn','Level 1.PNG')
     image('s-bag','3 thực hiện cho cừu ăn','Balo.PNG'); image('s-grass-v2','imported','grass.png'); image('s-feed-guide','2 hướng dẫn cho cừu ăn','IMG_7334.PNG')
+    image('s-hungry1','4 cho cừu ăn','Cừu thoại 1.PNG'); image('s-hungry2','4 cho cừu ăn','Cừu thoại 2.PNG'); image('s-hungry3','4 cho cừu ăn','Cừu thoại 3.PNG')
+    if (!this.textures.exists('s-girl-guide')) this.load.image('s-girl-guide','/assets/drive/npc/girl/welcome.png')
     image('s-eat1','4 cho cừu ăn','Cừu ăn 1.PNG'); image('s-eat2','4 cho cừu ăn','Cừu ăn 2.PNG'); image('s-eat3','4 cho cừu ăn','Cừu ăn 3.PNG')
     image('s-praise','4 cho cừu ăn','Lời khen.PNG'); image('s-star','4 cho cừu ăn','Tính điểm sao.PNG'); image('s-heart','4 cho cừu ăn','Tim.PNG')
     image('s-l2-bg','6 level 2','Backround.JPG'); image('s-l2-title','6 level 2','Bảng level 2.PNG'); image('s-tools','6 level 2','Bảng vacabulary.PNG')
@@ -43,33 +45,62 @@ export class SheepFarmScene extends BaseScene {
   private bg(key = 's-bg') { this.add.image(768,512,key).setDisplaySize(1536,1024) }
   private hud(level: number, title: string, sub: string) {
     this.backButton('FarmMap').setDepth(30); this.soundToggle(1390,70).setDepth(30)
-    this.add.image(178,72,'s-bag').setDisplaySize(70,77).setDepth(20)
+    this.add.image(240,72,'s-bag').setDisplaySize(54,59).setDepth(20)
     this.add.text(768,60,`LEVEL ${level} · ${title}`,{fontFamily:'Nunito',fontSize:'29px',fontStyle:'bold',color:'#fff9d4',stroke:'#704019',strokeThickness:7}).setOrigin(.5).setDepth(20)
     this.add.text(768,97,sub,{fontFamily:'Nunito',fontSize:'20px',fontStyle:'bold',color:'#fff',stroke:'#704019',strokeThickness:5}).setOrigin(.5).setDepth(20)
     this.add.text(1185,70,`⭐ ${useFarmStore.getState().stars} SAO`,{fontFamily:'Nunito',fontSize:'24px',fontStyle:'bold',color:'#fff5a8',stroke:'#704019',strokeThickness:6}).setOrigin(.5).setDepth(20)
   }
-  private task(en: string, vi: string) {
-    this.add.image(768,910,'drive-cow-banner').setDisplaySize(620,132).setDepth(25)
-    this.add.text(768,886,en,{fontFamily:'Nunito',fontSize:'24px',fontStyle:'bold',color:'#704019',align:'center',wordWrap:{width:530}}).setOrigin(.5).setDepth(26)
-    this.add.text(768,924,vi,{fontFamily:'Nunito',fontSize:'18px',fontStyle:'bold',color:'#315d71',align:'center',wordWrap:{width:530}}).setOrigin(.5).setDepth(26)
+  private task(en: string, vi: string, y=910) {
+    this.add.image(768,y,'drive-cow-banner').setDisplaySize(620,132).setDepth(25)
+    this.add.text(768,y-24,en,{fontFamily:'Nunito',fontSize:'24px',fontStyle:'bold',color:'#704019',align:'center',wordWrap:{width:530}}).setOrigin(.5).setDepth(26)
+    this.add.text(768,y+14,vi,{fontFamily:'Nunito',fontSize:'18px',fontStyle:'bold',color:'#315d71',align:'center',wordWrap:{width:530}}).setOrigin(.5).setDepth(26)
   }
-  private next(label: string, action: () => void) { return gameButton(this,768,824,label,0x73ca45,action,340).setDepth(30) }
+  private next(label: string, action: () => void, y=824) {
+    const button=gameButton(this,768,y,label,0x73ca45,action,340).setDepth(30)
+    // Phaser containers can lose their child hit area after a tween/scene
+    // rebuild. Keep a generous, explicit touch target over every continuation
+    // banner so a child never becomes stranded between Sheep Farm levels.
+    let advancing=false
+    this.add.zone(768,y,420,142).setDepth(31).setInteractive({useHandCursor:true}).on('pointerdown',()=>{
+      if(advancing)return; advancing=true; playSfx('tap'); action()
+    })
+    return button
+  }
   private sheep(x: number, y: number, key='s-sheep', size=235) { return this.add.image(x,y,key).setDisplaySize(size,size*.94).setDepth(5) }
-  private render() { this.clear(); ({intro1:()=>this.intro1(),feed:()=>this.feed(),done1:()=>this.done1(),intro2:()=>this.intro2(),tools:()=>this.tools(),shear:()=>this.shear(),collect:()=>this.collect(),done2:()=>this.done2(),intro3:()=>this.intro3(),guide3:()=>this.guide3(),count:()=>this.count(),final:()=>this.final()}[this.stage])() }
+  private render() { this.clear(); ({intro1:()=>this.intro1(),hungry1:()=>this.hungry1(),guide1:()=>this.guide1(),feed:()=>this.feed(),done1:()=>this.done1(),intro2:()=>this.intro2(),tools:()=>this.tools(),shear:()=>this.shear(),collect:()=>this.collect(),done2:()=>this.done2(),intro3:()=>this.intro3(),guide3:()=>this.guide3(),count:()=>this.count(),final:()=>this.final()}[this.stage])() }
 
   private intro1() {
     this.bg(); this.hud(1,'FEED THE SHEEP','Cho cừu ăn')
-    this.add.image(768,180,'s-l1').setDisplaySize(430,143); [430,768,1106].forEach(x=>this.sheep(x,545))
-    this.add.image(768,345,'s-feed-guide').setDisplaySize(620,178)
-    this.task('Hello, little farmer! Can you help me feed the sheep?','Xin chào, bác nông dân nhỏ! Bé có thể giúp cho cừu ăn không?')
-    this.next("LET'S PLAY! · CÙNG CHƠI",()=>{this.stage='feed';this.render()})
-    this.time.delayedCall(250,()=>speakBilingual("I'm hungry! Please feed us!",'Tôi đói quá! Hãy cho chúng tôi ăn nhé!'))
+    this.add.text(768,190,'SHEEP FED: 0 / 3\nCừu đã ăn: 0 / 3',{fontFamily:'Nunito',fontSize:'25px',fontStyle:'bold',align:'center',color:'#fff9d4',stroke:'#704019',strokeThickness:6}).setOrigin(.5).setDepth(20)
+    ;[430,768,1106].forEach(x=>this.sheep(x,545))
+    this.add.image(155,770,'s-bag').setDisplaySize(138,151).setDepth(15)
+    this.add.image(285,785,'s-grass-v2').setDisplaySize(120,125).setDepth(18)
+    this.time.delayedCall(950,()=>{this.stage='hungry1';this.render()})
+  }
+  private hungry1() {
+    this.bg(); this.hud(1,'FEED THE SHEEP','Cho cừu ăn')
+    this.add.text(768,190,'SHEEP FED: 0 / 3\nCừu đã ăn: 0 / 3',{fontFamily:'Nunito',fontSize:'25px',fontStyle:'bold',align:'center',color:'#fff9d4',stroke:'#704019',strokeThickness:6}).setOrigin(.5).setDepth(20)
+    ;[[430,'s-hungry1'],[768,'s-hungry2'],[1106,'s-hungry3']].forEach(([x,key])=>this.sheep(x as number,545,key as string))
+    this.add.image(155,770,'s-bag').setDisplaySize(138,151).setDepth(15);this.add.image(285,785,'s-grass-v2').setDisplaySize(120,125).setDepth(18)
+    this.time.delayedCall(220,()=>speakBilingual("I'm hungry!",'Tôi đói quá!'))
+    this.time.delayedCall(1450,()=>{this.stage='guide1';this.render()})
+  }
+  private guide1() {
+    this.bg(); this.hud(1,'FEED THE SHEEP','Cho cừu ăn')
+    ;[430,768,1106].forEach(x=>this.sheep(x,545))
+    this.add.image(405,705,'s-girl-guide').setDisplaySize(245,290).setDepth(14)
+    this.add.image(825,620,'s-feed-guide').setDisplaySize(620,178).setDepth(14)
+    this.add.image(155,825,'s-bag').setDisplaySize(120,132).setDepth(15);this.add.image(285,835,'s-grass-v2').setDisplaySize(105,110).setDepth(18)
+    this.add.text(930,775,"Drag the grass to the sheep's mouth!\nBé hãy kéo bó cỏ đến miệng cừu nhé!",{fontFamily:'Nunito',fontSize:'23px',fontStyle:'bold',align:'center',color:'#fff9d4',stroke:'#704019',strokeThickness:6}).setOrigin(.5).setDepth(20)
+    this.time.delayedCall(220,()=>speakBilingual("Drag the grass to the sheep's mouth!",'Bé hãy kéo bó cỏ đến miệng cừu nhé!'))
+    this.time.delayedCall(1850,()=>{this.stage='feed';this.render()})
   }
   private feed() {
     this.bg(); this.hud(1,'FEED THE SHEEP','Cho cừu ăn')
     const sheep = [[430,545],[768,545],[1106,545]].map(([x,y])=>this.sheep(x,y))
     const counter=this.add.text(768,190,'SHEEP FED: 0 / 3\nCừu đã ăn: 0 / 3',{fontFamily:'Nunito',fontSize:'25px',fontStyle:'bold',align:'center',color:'#fff9d4',stroke:'#704019',strokeThickness:6}).setOrigin(.5).setDepth(20)
-    this.add.image(768,300,'s-feed-guide').setDisplaySize(490,141); this.task('Drag the grass to the sheep’s mouth!','Kéo bó cỏ đến miệng từng chú cừu nhé!')
+    // This is the play state (frame 4), not the tutorial (frame 3).  Keep the
+    // barn clear so the child can focus on the three sheep and the grass.
     const bag=this.add.image(155,770,'s-bag').setDisplaySize(138,151).setInteractive({useHandCursor:true}).setDepth(15)
     const hint=this.add.text(155,858,'CHẠM BALO',{fontFamily:'Nunito',fontSize:'18px',fontStyle:'bold',color:'#fff9d4',stroke:'#704019',strokeThickness:5}).setOrigin(.5).setDepth(16)
     // `setDisplaySize` establishes a fractional Phaser scale. Animating the
@@ -103,8 +134,10 @@ export class SheepFarmScene extends BaseScene {
   }
   private intro2() {
     this.bg('s-shear-bg');this.hud(2,'SHEAR THE SHEEP','Cắt lông cừu');this.add.image(768,190,'s-l2-title').setDisplaySize(430,142);[470,768,1066].forEach(x=>this.sheep(x,525,'s-long',290))
-    this.task('Look at our wool! It’s too long! Can you help us?','Bé nhìn xem! Lông của chúng tôi dài quá! Bé có thể giúp chúng tôi không?')
-    this.next("LET'S SHEAR! · CÙNG CẮT LÔNG",()=>{this.stage='tools';this.render()})
+    // Keep the spoken task and CTA in separate bands. Their former positions
+    // overlapped, obscuring both the bilingual sentence and the play button.
+    this.task('Look at our wool! It’s too long! Can you help us?','Bé nhìn xem! Lông của chúng tôi dài quá! Bé có thể giúp chúng tôi không?',735)
+    this.next("LET'S SHEAR! · CÙNG CẮT LÔNG",()=>{this.stage='tools';this.render()},895)
     this.time.delayedCall(250,()=>speakBilingual('Hello again, little farmer! Look at our wool! It is too long!','Xin chào bé nông dân! Bé nhìn xem! Lông của chúng tôi dài quá!'))
   }
   private tools() {
@@ -146,8 +179,8 @@ export class SheepFarmScene extends BaseScene {
     this.next('NEXT LEVEL →',()=>{this.stage='intro3';this.render()})
   }
   private intro3() {
-    this.bg('s-count-bg');this.hud(3,'COUNT THE SHEEP','Đếm số lượng cừu');this.add.image(768,260,'s-count-intro').setDisplaySize(440,290);this.task('Can you help me count the sheep?','Bé có thể giúp mình đếm những chú cừu không?')
-    this.next("LET'S COUNT! · CÙNG ĐẾM",()=>{this.stage='guide3';this.render()});this.time.delayedCall(200,()=>speakBilingual('Hello, little farmer! Can you help me count the sheep?','Xin chào bé nông dân! Bé có thể giúp mình đếm những chú cừu không?'))
+    this.bg('s-count-bg');this.hud(3,'COUNT THE SHEEP','Đếm số lượng cừu');this.add.image(768,260,'s-count-intro').setDisplaySize(440,290);this.task('Can you help me count the sheep?','Bé có thể giúp mình đếm những chú cừu không?',735)
+    this.next("LET'S COUNT! · CÙNG ĐẾM",()=>{this.stage='guide3';this.render()},895);this.time.delayedCall(200,()=>speakBilingual('Hello, little farmer! Can you help me count the sheep?','Xin chào bé nông dân! Bé có thể giúp mình đếm những chú cừu không?'))
   }
   private guide3() {
     this.bg('s-count-bg');this.hud(3,'COUNT THE SHEEP','Đếm số lượng cừu');this.add.image(768,220,'s-count-guide').setDisplaySize(430,287);this.task('Touch each sheep from left to right. Let’s count together!','Chạm từng chú cừu từ trái sang phải. Chúng ta cùng đếm nhé!')

@@ -12,14 +12,17 @@ export class CowFarmScene extends BaseScene {
   constructor() { super('CowFarm') }
   preload() {
     [
-      ['drive-cow-farm', '/assets/drive/backgrounds/cow-farm.png'], ['drive-cow-delivery-barn', '/assets/drive/backgrounds/cow-delivery-barn.png'],
+      ['drive-cow-farm', '/assets/drive/backgrounds/cow-farm.png'],
       ['drive-cow-grass', '/assets/drive/cow/grass.png'], ['drive-cow-hay', '/assets/drive/cow/hay.png'], ['drive-cow-flower', '/assets/drive/cow/flower.png'], ['drive-cow-npc', '/assets/drive/npc-2026/cow-happy.png'],
       ['drive-cow-selection-board', '/assets/drive/cow/selection-board.png'], ['drive-cow-milking-empty', '/assets/drive/cow/milking-scene-a.png'], ['drive-cow-milking-bucket', '/assets/drive/cow/milking-scene-b.png'], ['drive-cow-milking-full', '/assets/drive/cow/milking-scene-c.png'], ['drive-cow-truck', '/assets/drive/cow/truck.png'], ['drive-cow-bottle-milk', '/assets/drive/cow/bottle-milk.png'],
     ].forEach(([key, path]) => { if (!this.textures.exists(key)) this.load.image(key, path) })
   }
   init(data: { stage?: CowStage }) { this.stage = data.stage ?? 'feed'; this.foodObjects = []; this.taps = 0 }
   create() {
-    const background = this.stage === 'load' ? 'drive-cow-delivery-barn'
+    // Delivery is deliberately staged over the last milking scene.  The
+    // script calls for the existing farm scene to dim while the truck enters;
+    // it must not cut to the unrelated indoor delivery background.
+    const background = this.stage === 'load' ? 'drive-cow-milking-full'
       : this.stage === 'chooseBucket' ? 'drive-cow-milking-empty'
         : this.stage === 'milk' ? 'drive-cow-milking-bucket'
           : 'drive-cow-farm'
@@ -91,9 +94,9 @@ export class CowFarmScene extends BaseScene {
     const lamp = this.add.circle(-375, 573, 11, 0xffef59, .95).setDepth(4)
     // The delivery beat is a focused moment: dim the barn behind the arriving
     // truck, but keep the supplied art and the moving vehicle fully visible.
-    const arrivalShade = this.add.rectangle(768, 512, 1536, 1024, 0x091421, 0).setDepth(2)
+    const arrivalShade = this.add.rectangle(768, 512, 1536, 1024, 0x000000, 0).setDepth(2)
     const bottles: Phaser.GameObjects.Image[] = []
-    this.tweens.add({ targets: [truck, lamp], x: '+=1320', duration: 1150, ease: 'Sine.Out', onStart: () => this.tweens.add({ targets: arrivalShade, alpha: .3, duration: 340, ease: 'Sine.Out' }), onComplete: () => {
+    this.tweens.add({ targets: [truck, lamp], x: '+=1320', duration: 1150, ease: 'Sine.Out', onStart: () => this.tweens.add({ targets: arrivalShade, alpha: .46, duration: 340, ease: 'Sine.Out' }), onComplete: () => {
       lamp.setPosition(truck.x - 105, truck.y - 82)
       this.say('The truck is here!', 'Xe tải đến rồi!')
       this.instruction.setText(`Drag the milk bottles onto the truck! · Kéo bình sữa lên xe! · 0 / ${totalBottles}`)

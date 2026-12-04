@@ -61,10 +61,12 @@ function App() {
       }
     }
     void launch()
-    // The supplied animation is an opening only: it must never become a gate that
-    // leaves a child on Loading.  This watchdog is deliberately independent of
-    // browser media events, which can be unreliable on mobile/embedded browsers.
-    videoTimer.current = window.setTimeout(() => finishLoadingVideo('complete'), 5000)
+    // The supplied animation is an opening, not a five-second gate.  Long
+    // waits made a loaded game appear frozen on slower phones and during scene
+    // regression runs.  Assets still finish in BootScene; this only releases
+    // the video after a short visual beat so the child reaches the welcome
+    // screen as soon as it is ready.
+    videoTimer.current = window.setTimeout(() => finishLoadingVideo('complete'), 1500)
     return () => { if (videoTimer.current !== null) window.clearTimeout(videoTimer.current); delete (window as Window & { __HAPPY_FARM_QA__?: unknown }).__HAPPY_FARM_QA__; window.removeEventListener('resize', check); observer?.disconnect(); game.current?.destroy(true); game.current = null }
   }, [finishLoadingVideo])
   return <main className="game-shell"><div className="game-stage">{showLoadingVideo && <div className="loading-film" aria-hidden="true"><div className="loading-video-backdrop" /><video className="loading-video" autoPlay muted playsInline loop preload="auto" poster="/assets/drive/backgrounds/beacon-loading.png" onCanPlay={(event) => requestVideoPlay(event.currentTarget)} onPlaying={markVideoPlaying} onError={markVideoUnavailable}><source src="/assets/kling_20261108_VIDEO_Animate_th_4110_0.mp4" type="video/mp4" /></video></div>}<div ref={host} className="game-canvas" aria-label="Happy Farm game" /></div>{portrait && <div className="rotate-note"><div className="phone">▱</div><strong>Hãy xoay ngang màn hình</strong><span>Happy Farm sẽ vui hơn ở chế độ ngang!</span></div>}</main>

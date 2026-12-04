@@ -4,25 +4,17 @@ import { BaseScene } from './BaseScene'
 export class WelcomeScene extends BaseScene {
   constructor() { super('Welcome') }
 
+  preload() {
+    if (!this.textures.exists('drive-welcome-board-2026')) this.load.image('drive-welcome-board-2026', '/assets/drive/welcome-2026/Welcome.PNG')
+  }
+
   create() {
     this.add.image(768, 512, 'drive-farm-overview').setDisplaySize(1536, 1024)
 
-    // Real Drive notice-board artwork: text remains native for crisp Vietnamese/localization.
-    this.add.image(408, 430, 'drive-notice-board').setDisplaySize(570, 380).setDepth(2)
-    // The wooden header remains intentionally empty: its usable text area is too narrow.
-    this.add.text(408, 360, 'BEACON ENGLISH', {
-      // Nunito is locally reliable in the Phaser canvas; it keeps the label legible if Google Fonts is unavailable.
-      fontFamily: 'Nunito', fontSize: '35px', fontStyle: 'bold', color: '#7d3f16', stroke: '#fff9e8', strokeThickness: 4,
-    }).setOrigin(.5).setDepth(3)
-    this.add.text(408, 415, 'Happy Farm · Nông trại tiếng Anh', {
-      fontFamily: 'Nunito', fontSize: '27px', color: '#31576d', fontStyle: 'bold',
-    }).setOrigin(.5).setDepth(3)
-    this.add.text(408, 459, 'Chơi • Nghe • Ghi nhớ', {
-      fontFamily: 'Nunito', fontSize: '24px', color: '#31576d', fontStyle: 'bold',
-    }).setOrigin(.5).setDepth(3)
-    this.add.text(408, 515, 'Cùng chăm sóc nông trại\nvà học tiếng Anh mỗi ngày!', {
-      fontFamily: 'Nunito', fontSize: '22px', color: '#31576d', align: 'center', lineSpacing: 7,
-    }).setOrigin(.5).setDepth(3)
+    // This supplied board already contains the approved bilingual welcome
+    // composition.  Keeping it as one illustrated asset avoids duplicate text
+    // and preserves the artwork's intended clear space.
+    this.add.image(408, 402, 'drive-welcome-board-2026').setDisplaySize(620, 414).setDepth(2)
 
     // Controls deliberately sit outside the board: they remain distinct from decorative art.
     this.menuButton(408, 680, 'drive-check', 'BẮT ĐẦU KHÁM PHÁ', () => this.scene.start('Avatar'))

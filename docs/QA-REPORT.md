@@ -336,3 +336,23 @@
 | Real desktop interaction | PASS | Real browser mouse input selected Animals, exercised hover, flipped a pair, recovered from a mismatch, found all Level 1 pairs by physical clicks, activated `LEVEL 2 · 6 THẺ`, and opened the six-card board. No console error or failed request. Evidence: `/tmp/home-final-mismatch-recovered.png`, `/tmp/home-level1-complete.png`, `/tmp/home-level2.png`. |
 | Navigation and portrait | PASS | From the live Farm Map, the House hotspot entered Memory Home and its Back control returned to Farm Map. At `390×844`, the deliberate rotate-to-landscape guard appeared without a clipped canvas. No console error or failed request. Evidence: `/tmp/home-portrait-rotate.png`. |
 | Automated/static checks | PASS | `npx playwright test tests/e2e/memory.spec.ts --workers=1 --reporter=line`, `npm run build`, and `npm run lint` passed. Vercel now gives public illustrated assets a one-day CDN/browser freshness period with stale-while-revalidate, balancing repeat-visit transfer reduction with next-day Drive asset updates. |
+
+# QA-FLASHCARD-COW-004 — updated Drive assets and delivery transition (2026-12-04)
+
+| Check | Result | Evidence / limitation |
+|---|---|---|
+| Latest Flashcard script | PASS | Read `Kich_ban_Game_Lat_The_Flashcard_Beacon_English_6_Chu_De.docx` in full. Memory Home now exposes the script's six topics (Animals, Numbers, Fruits, Weather, Drinks, Vegetables), nine cumulative levels per topic, vocabulary preview before every round, sequential level unlocks, gentle mismatch reset, and English-first/Vietnamese-second pronunciation. Imported supplied Drive fronts and category headers under `public/assets/drive/flashcard-2026/`; no generic pack art or paid-lock substitute remains. |
+| Welcome notice asset | PASS | Replaced duplicated canvas copy with the newly supplied bilingual welcome board at `public/assets/drive/welcome-2026/Welcome.PNG`; visual inspection confirms the source composition remains intact. |
+| Cow truck transition | PASS | Delivery no longer switches to `cow-delivery-barn`. It retains the completed milking scene, adds a black focus layer, drives the truck from left to centre, accepts ten real bottle drags, then sends truck and bottles right on START. Visually reviewed ten-bottle state: `test-results/artifacts/e2e-cow-Cow-Farm-completes-02013-ery-with-real-pointer-input-desktop/cow-ten-bottles.png`. |
+| Browser interaction / requests | PASS | `npx playwright test tests/e2e/memory.spec.ts --workers=1 --reporter=line` and `npx playwright test tests/e2e/cow.spec.ts --workers=1 --reporter=line` passed using real pointer input; no console errors or failed asset requests were accepted. `npm run build` and `git diff --check` passed. |
+| Garden additions | IMPORTED, NOT YET WIRED | The public Drive garden supplemental files are present at `public/assets/drive/garden-2026/`. Their filenames are opaque and need a scene-by-scene visual mapping before replacement; they are not claimed as active Crop Farm assets in this pass. |
+
+# QA-OVERNIGHT-005 — clean whole-game regression (2026-12-04)
+
+| Check | Result | Evidence / limitation |
+|---|---|---|
+| Clean browser sweep | PARTIAL | A clean, single-browser run of all 13 Playwright flows completed with **11 passed / 2 failed** in 10.0 minutes. Chicken, Cow, Crop, Fishing, Memory, Shop, entry-screen visual audit, portrait rotation, all Warehouse flows, and Welcome passed using actual browser/canvas input. |
+| Startup/loading | FIXED | Reduced the loading-video watchdog from five seconds to 1.5 seconds. The MP4 remains full-viewport, but it no longer unnecessarily blocks Boot/Welcome after the short opening beat. |
+| Memory first visit | FIXED | Memory Home now loads six visible topic covers initially and streams only the remaining cards for the topic selected. This removed the Farm Map → House navigation delay; focused Map + Memory browser regression passed (2/2). |
+| Sheep full flow | OPEN | The focused full three-level Sheep regression still stops before its Level 2 completion CTA. This is retained as an open failure rather than reported as complete; the next pass must inspect the live scene state after wool collection and repair it before certification. |
+| Static checks | PASS | `npm run lint`, `npm run build`, and `git diff --check` passed. Vite still reports a 1.55 MB uncompressed entry chunk (422.78 KB gzip); code-splitting remains a performance follow-up. |
