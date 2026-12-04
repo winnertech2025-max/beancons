@@ -366,3 +366,12 @@
 | Pond placement and hover | PASS | The Pond sign replaces the former canvas text and sits over the upper-centre water area. Pointer hover retains the established yellow glow and 5.5% lift. Visual evidence: `test-results/artifacts/e2e-map-access-every-illus-d1c9b-e-without-completion-gating-desktop/map-signs.png` and `map-pond-sign-hover.png`. |
 | Browser interaction / requests | PASS | `npx playwright test tests/e2e/map-access.spec.ts --workers=1 --reporter=line` passed `2/2`: all seven real map destinations opened by pointer input, with no console errors or failed asset requests; the `390×844` portrait rotation guard also passed. Portrait evidence: `test-results/artifacts/e2e-map-access-Farm-Map-po-9fabc-ents-the-rotate-instruction-desktop/map-portrait-rotate.png`. |
 | Static checks | PASS | `npm run lint` and `npm run build` passed. Vite continues to report the pre-existing 1.55 MB entry chunk warning. |
+
+# QA-HOME-005 — automatic level advance and level-select redesign (2026-12-04)
+
+| Check | Result | Evidence / limitation |
+|---|---|---|
+| Automatic advance | PASS | Completing a round now locks further input, shows the earned star for 1.6 seconds, then automatically opens the required vocabulary preview for the next level. Level 9 returns to topic selection automatically; the former `LEVEL TIẾP THEO` button is removed. Evidence: `test-results/artifacts/e2e-memory-Memory-Home-the-54486-eep-the-active-round-stable-desktop/memory-level-complete-auto.png` and `memory-level2-auto-preview.png`. |
+| Level selection visual hierarchy | PASS | Replaced nine repeated banner buttons with one high-contrast progress panel and a consistent 3×3 grid. Every tile exposes level number, pair count and one of three states: `ĐÃ XONG`, `SẴN SÀNG`, or `CHƯA MỞ`; locked levels remain non-interactive. Evidence: `test-results/artifacts/e2e-memory-Memory-Home-the-54486-eep-the-active-round-stable-desktop/memory-level-select.png`. |
+| Real pointer flow | PASS | Browser QA selected Animals, opened Level 1, started the round, matched all four shuffled cards through real canvas clicks, observed the completion state and verified automatic arrival at Level 2 preview. No console error or failed asset request was accepted. |
+| Portrait / static checks | PASS | `npx playwright test tests/e2e/memory.spec.ts --workers=1 --reporter=line` passed `2/2`, including the `390×844` rotate safeguard. `npm run lint`, `npm run build`, and `git diff --check` passed; the existing large-entry-chunk warning remains. |
