@@ -3,6 +3,14 @@ import { expect, test } from '@playwright/test'
 type QaState = { scenes: string[]; state: { avatar: string | null; stars: number } }
 
 test.describe('Happy Farm opening flow', () => {
+  test('Welcome stays balanced in a wide desktop viewport', async ({ page }, testInfo) => {
+    await page.setViewportSize({ width: 2048, height: 1062 })
+    await page.goto('/', { waitUntil: 'commit' })
+    await expect.poll(() => page.evaluate(() => window.__HAPPY_FARM_QA__?.scenes() ?? []), { timeout: 20_000 }).toContain('Welcome')
+    await page.screenshot({ path: testInfo.outputPath('welcome-wide.png') })
+    expect(await page.locator('.game-shell').evaluate(element => getComputedStyle(element).backgroundColor)).toBe('rgb(36, 84, 61)')
+  })
+
   test('Welcome portrait viewport presents the rotate safeguard', async ({ page }, testInfo) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/', { waitUntil: 'commit' })
@@ -31,7 +39,7 @@ test.describe('Happy Farm opening flow', () => {
     const point = async (x: number, y: number) => page.mouse.click(box!.x + (x / 1536) * box!.width, box!.y + (y / 1024) * box!.height)
     // The complete supplied Help and Continue assets are clickable, then the
     // overlay closes without disturbing the welcome composition.
-    await point(475, 845)
+    await point(440, 840)
     await expect.poll(() => page.evaluate(() => window.__HAPPY_FARM_QA__?.objects('Welcome').some(object => object.texture === 'drive-welcome-continue-2026'))).toBe(true)
     await page.mouse.move(box!.x + (768 / 1536) * box!.width, box!.y + (690 / 1024) * box!.height)
     await page.waitForTimeout(180)
@@ -39,7 +47,7 @@ test.describe('Happy Farm opening flow', () => {
     await point(768, 690)
     await expect.poll(() => page.evaluate(() => window.__HAPPY_FARM_QA__?.objects('Welcome').some(object => object.texture === 'drive-welcome-continue-2026'))).toBe(false)
     // Real pointer click on the supplied-art start banner, not a scene jump test hook.
-    await point(475, 665)
+    await point(440, 680)
     await expect.poll(() => page.evaluate(() => window.__HAPPY_FARM_QA__?.scenes() ?? []), { timeout: 3_000 }).toContain('Avatar')
     const qa = await page.evaluate(() => ({ scenes: window.__HAPPY_FARM_QA__?.scenes() ?? [], state: window.__HAPPY_FARM_QA__?.state() })) as QaState
     expect(qa.state.avatar).toBeNull()

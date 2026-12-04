@@ -20,22 +20,16 @@ export class WelcomeScene extends BaseScene {
     // This supplied board already contains the approved bilingual welcome
     // composition.  Keeping it as one illustrated asset avoids duplicate text
     // and preserves the artwork's intended clear space.
-    const board = this.add.image(475, 342, 'drive-welcome-board-2026').setDisplaySize(770, 514).setDepth(2).setAlpha(0)
-    this.tweens.add({ targets: board, alpha: 1, displayWidth: 820, displayHeight: 547, duration: 420, ease: 'Back.Out' })
+    const board = this.add.image(440, 330, 'drive-welcome-board-2026').setDisplaySize(705, 470).setDepth(2).setAlpha(0)
+    this.tweens.add({ targets: board, alpha: 1, displayWidth: 750, displayHeight: 500, duration: 420, ease: 'Back.Out' })
 
     // The supplied assets already contain their iconography, typography and
     // decorative edges. Use each one intact instead of rebuilding it from a
     // generic banner, icon and duplicate canvas text.
-    this.menuButton(475, 665, 'drive-welcome-start-2026', 570, 182, () => this.scene.start('Avatar'), 90)
-    this.menuButton(475, 845, 'drive-welcome-help-2026', 570, 169, () => this.showHelp(), 170)
+    this.menuButton(440, 680, 'drive-welcome-start-2026', 510, 163, () => this.scene.start('Avatar'), 90)
+    this.menuButton(440, 840, 'drive-welcome-help-2026', 460, 136, () => this.showHelp(), 170)
 
-    const promise = this.add.container(1245, 855, [
-      this.add.image(-138, 0, 'drive-star').setDisplaySize(70, 70),
-      this.add.text(12, 0, 'HỌC TIẾNG ANH\nCÙNG BẠN NÔNG TRẠI!', { fontFamily: 'Nunito', fontSize: '24px', fontStyle: 'bold', color: '#ffffff', stroke: '#285a6c', strokeThickness: 6, align: 'center', lineSpacing: 3 }).setOrigin(.5),
-    ]).setDepth(3)
-    this.tweens.add({ targets: promise, y: 847, duration: 950, yoyo: true, repeat: -1, ease: 'Sine.InOut' })
-
-    this.soundToggle()
+    this.soundToggle(1385, 76).setScale(1.1)
   }
 
   private menuButton(x: number, y: number, texture: string, width: number, height: number, action: () => void, delay: number) {
