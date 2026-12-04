@@ -39,7 +39,7 @@ test.describe('Happy Farm opening flow', () => {
     const point = async (x: number, y: number) => page.mouse.click(box!.x + (x / 1536) * box!.width, box!.y + (y / 1024) * box!.height)
     // The complete supplied Help and Continue assets are clickable, then the
     // overlay closes without disturbing the welcome composition.
-    await point(430, 745)
+    await point(430, 767)
     await expect.poll(() => page.evaluate(() => window.__HAPPY_FARM_QA__?.objects('Welcome').some(object => object.texture === 'drive-welcome-continue-2026'))).toBe(true)
     await page.mouse.move(box!.x + (768 / 1536) * box!.width, box!.y + (690 / 1024) * box!.height)
     await page.waitForTimeout(180)
@@ -47,10 +47,18 @@ test.describe('Happy Farm opening flow', () => {
     await point(768, 690)
     await expect.poll(() => page.evaluate(() => window.__HAPPY_FARM_QA__?.objects('Welcome').some(object => object.texture === 'drive-welcome-continue-2026'))).toBe(false)
     // Real pointer click on the supplied-art start banner, not a scene jump test hook.
-    await point(430, 600)
+    await point(430, 622)
     await expect.poll(() => page.evaluate(() => window.__HAPPY_FARM_QA__?.scenes() ?? []), { timeout: 3_000 }).toContain('Avatar')
+    await page.mouse.move(box!.x + (470 / 1536) * box!.width, box!.y + (500 / 1024) * box!.height)
+    await page.waitForTimeout(220)
+    await page.screenshot({ path: testInfo.outputPath('avatar-girl-hover-animation.png') })
+    await page.mouse.move(box!.x + (1066 / 1536) * box!.width, box!.y + (500 / 1024) * box!.height)
+    await page.waitForTimeout(220)
+    await page.screenshot({ path: testInfo.outputPath('avatar-hover-animation.png') })
+    await point(470, 500)
+    await expect.poll(() => page.evaluate(() => window.__HAPPY_FARM_QA__?.scenes() ?? []), { timeout: 3_000 }).toContain('Intro')
     const qa = await page.evaluate(() => ({ scenes: window.__HAPPY_FARM_QA__?.scenes() ?? [], state: window.__HAPPY_FARM_QA__?.state() })) as QaState
-    expect(qa.state.avatar).toBeNull()
+    expect(qa.state.avatar).toBe('girl')
     expect(consoleErrors).toEqual([])
     expect(failedRequests).toEqual([])
   })

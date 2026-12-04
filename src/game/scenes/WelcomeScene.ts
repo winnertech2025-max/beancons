@@ -20,14 +20,14 @@ export class WelcomeScene extends BaseScene {
     // This supplied board already contains the approved bilingual welcome
     // composition.  Keeping it as one illustrated asset avoids duplicate text
     // and preserves the artwork's intended clear space.
-    const board = this.add.image(430, 300, 'drive-welcome-board-2026').setDisplaySize(648, 432).setDepth(2).setAlpha(0)
+    const board = this.add.image(430, 322, 'drive-welcome-board-2026').setDisplaySize(648, 432).setDepth(2).setAlpha(0)
     this.tweens.add({ targets: board, alpha: 1, displayWidth: 690, displayHeight: 460, duration: 420, ease: 'Back.Out' })
 
     // The supplied assets already contain their iconography, typography and
     // decorative edges. Use each one intact instead of rebuilding it from a
     // generic banner, icon and duplicate canvas text.
-    this.menuButton(430, 600, 'drive-welcome-start-2026', 470, 150, () => this.scene.start('Avatar'), 90, true)
-    this.menuButton(430, 745, 'drive-welcome-help-2026', 370, 110, () => this.showHelp(), 170)
+    this.menuButton(430, 622, 'drive-welcome-start-2026', 470, 150, () => this.scene.start('Avatar'), 90, true)
+    this.menuButton(430, 767, 'drive-welcome-help-2026', 370, 110, () => this.showHelp(), 170)
 
     this.soundToggle(1385, 76).setScale(1.1)
   }
