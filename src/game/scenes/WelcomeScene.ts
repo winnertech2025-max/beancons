@@ -20,22 +20,23 @@ export class WelcomeScene extends BaseScene {
     // This supplied board already contains the approved bilingual welcome
     // composition.  Keeping it as one illustrated asset avoids duplicate text
     // and preserves the artwork's intended clear space.
-    const board = this.add.image(440, 330, 'drive-welcome-board-2026').setDisplaySize(705, 470).setDepth(2).setAlpha(0)
-    this.tweens.add({ targets: board, alpha: 1, displayWidth: 750, displayHeight: 500, duration: 420, ease: 'Back.Out' })
+    const board = this.add.image(430, 300, 'drive-welcome-board-2026').setDisplaySize(648, 432).setDepth(2).setAlpha(0)
+    this.tweens.add({ targets: board, alpha: 1, displayWidth: 690, displayHeight: 460, duration: 420, ease: 'Back.Out' })
 
     // The supplied assets already contain their iconography, typography and
     // decorative edges. Use each one intact instead of rebuilding it from a
     // generic banner, icon and duplicate canvas text.
-    this.menuButton(440, 680, 'drive-welcome-start-2026', 510, 163, () => this.scene.start('Avatar'), 90)
-    this.menuButton(440, 840, 'drive-welcome-help-2026', 460, 136, () => this.showHelp(), 170)
+    this.menuButton(430, 600, 'drive-welcome-start-2026', 470, 150, () => this.scene.start('Avatar'), 90, true)
+    this.menuButton(430, 745, 'drive-welcome-help-2026', 370, 110, () => this.showHelp(), 170)
 
     this.soundToggle(1385, 76).setScale(1.1)
   }
 
-  private menuButton(x: number, y: number, texture: string, width: number, height: number, action: () => void, delay: number) {
+  private menuButton(x: number, y: number, texture: string, width: number, height: number, action: () => void, delay: number, primary = false) {
     const art = this.add.image(0, 0, texture).setDisplaySize(width, height)
     const button = this.add.container(x, y + 24, [art]).setSize(width, height).setInteractive({ useHandCursor: true }).setDepth(3).setAlpha(0)
     this.tweens.add({ targets: button, alpha: 1, y, duration: 360, delay, ease: 'Back.Out' })
+    if (primary) this.tweens.add({ targets: button, scaleX: 1.018, scaleY: 1.018, duration: 900, delay: 700, yoyo: true, repeat: -1, ease: 'Sine.InOut' })
     const hoverIn = () => this.tweens.add({ targets: button, scaleX: 1.035, scaleY: 1.035, duration: 130, ease: 'Back.Out' })
     const hoverOut = () => this.tweens.add({ targets: button, scaleX: 1, scaleY: 1, duration: 130, ease: 'Sine.Out' })
     let activating = false
