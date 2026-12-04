@@ -59,8 +59,9 @@ export class WelcomeScene extends BaseScene {
     const title = this.add.text(768, 337, 'CÁCH CHƠI', { fontFamily: 'Nunito', fontSize: '34px', fontStyle: 'bold', color: '#7d3f16', stroke: '#fff6dc', strokeThickness: 3 }).setOrigin(.5).setDepth(22)
     const copy = this.add.text(768, 497, '1. Chọn người bạn đồng hành\n2. Khám phá và chăm sóc nông trại\n3. Nghe, chọn đúng và nhận ngôi sao!', { fontFamily: 'Nunito', fontSize: '27px', color: '#405f72', align: 'center', lineSpacing: 17 }).setOrigin(.5).setDepth(22)
     const close = this.add.image(768, 690, 'drive-welcome-continue-2026').setDisplaySize(410, 137).setInteractive({ useHandCursor: true }).setDepth(22)
-    close.on('pointerover', () => this.tweens.add({ targets: close, scale: 1.04, duration: 120 }))
-    close.on('pointerout', () => this.tweens.add({ targets: close, scale: 1, duration: 120 }))
+    const closeScaleX = close.scaleX, closeScaleY = close.scaleY
+    close.on('pointerover', () => this.tweens.add({ targets: close, scaleX: closeScaleX * 1.04, scaleY: closeScaleY * 1.04, duration: 120 }))
+    close.on('pointerout', () => this.tweens.add({ targets: close, scaleX: closeScaleX, scaleY: closeScaleY, duration: 120 }))
     close.on('pointerdown', () => [shade, board, title, copy, close].forEach((item) => item.destroy()))
   }
 }

@@ -33,6 +33,8 @@ test.describe('Happy Farm opening flow', () => {
     // overlay closes without disturbing the welcome composition.
     await point(475, 845)
     await expect.poll(() => page.evaluate(() => window.__HAPPY_FARM_QA__?.objects('Welcome').some(object => object.texture === 'drive-welcome-continue-2026'))).toBe(true)
+    await page.mouse.move(box!.x + (768 / 1536) * box!.width, box!.y + (690 / 1024) * box!.height)
+    await page.waitForTimeout(180)
     await page.screenshot({ path: testInfo.outputPath('welcome-help.png') })
     await point(768, 690)
     await expect.poll(() => page.evaluate(() => window.__HAPPY_FARM_QA__?.objects('Welcome').some(object => object.texture === 'drive-welcome-continue-2026'))).toBe(false)
