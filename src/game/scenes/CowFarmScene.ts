@@ -89,14 +89,14 @@ export class CowFarmScene extends BaseScene {
   private startLoadingMilk() {
     const totalBottles = 10
     const numberWords: Array<[string, string]> = [['One', 'Một'], ['Two', 'Hai'], ['Three', 'Ba'], ['Four', 'Bốn'], ['Five', 'Năm'], ['Six', 'Sáu'], ['Seven', 'Bảy'], ['Eight', 'Tám'], ['Nine', 'Chín'], ['Ten', 'Mười']]
-    this.instruction.setText('The truck is here! · Xe tải đến rồi!')
-    const truck = this.add.image(-270, 655, 'drive-cow-truck').setDisplaySize(430, 286).setDepth(3)
-    const lamp = this.add.circle(-375, 573, 11, 0xffef59, .95).setDepth(4)
+    this.instruction.setDepth(7).setText('The truck is coming! · Xe đang đến!')
+    const truck = this.add.image(-280, 655, 'drive-cow-truck').setDisplaySize(430, 286).setDepth(4)
+    const lamp = this.add.circle(-385, 573, 11, 0xffef59, .95).setDepth(5)
     // The delivery beat is a focused moment: dim the barn behind the arriving
     // truck, but keep the supplied art and the moving vehicle fully visible.
-    const arrivalShade = this.add.rectangle(768, 512, 1536, 1024, 0x000000, 0).setDepth(2)
+    this.add.rectangle(768, 512, 1536, 1024, 0x000000, .52).setDepth(2)
     const bottles: Phaser.GameObjects.Image[] = []
-    this.tweens.add({ targets: [truck, lamp], x: '+=1320', duration: 1150, ease: 'Sine.Out', onStart: () => this.tweens.add({ targets: arrivalShade, alpha: .46, duration: 340, ease: 'Sine.Out' }), onComplete: () => {
+    this.tweens.add({ targets: [truck, lamp], x: '+=1100', duration: 1250, ease: 'Sine.Out', onComplete: () => {
       lamp.setPosition(truck.x - 105, truck.y - 82)
       this.say('The truck is here!', 'Xe tải đến rồi!')
       this.instruction.setText(`Drag the milk bottles onto the truck! · Kéo bình sữa lên xe! · 0 / ${totalBottles}`)
@@ -104,7 +104,7 @@ export class CowFarmScene extends BaseScene {
     } })
     this.tweens.add({ targets: lamp, alpha: .25, duration: 230, yoyo: true, repeat: -1 })
     let loaded = 0
-    const loadedLabel = this.add.text(1045, 838, `BÌNH SỮA: 0 / ${totalBottles}`, { fontFamily: 'Nunito', fontSize: '22px', fontStyle: 'bold', color: '#fff8c7', stroke: '#5d3922', strokeThickness: 5 }).setOrigin(.5)
+    const loadedLabel = this.add.text(820, 838, `BÌNH SỮA: 0 / ${totalBottles}`, { fontFamily: 'Nunito', fontSize: '22px', fontStyle: 'bold', color: '#fff8c7', stroke: '#5d3922', strokeThickness: 5 }).setOrigin(.5).setDepth(7)
     for (let index = 0; index < totalBottles; index += 1) {
       const originX = 185 + (index % 5) * 116; const originY = 570 + Math.floor(index / 5) * 162
       // The bottles are visibly present while the truck arrives, but cannot be
@@ -119,16 +119,15 @@ export class CowFarmScene extends BaseScene {
         // `scale: .55` would overwrite it and blow the supplied bottle art up.
         this.tweens.add({ targets: bottle, x: truck.x - 148 + ((loaded - 1) % 5) * 35, y: truck.y - 82 - Math.floor((loaded - 1) / 5) * 36, scaleX: bottle.scaleX * .48, scaleY: bottle.scaleY * .48, duration: 230, ease: 'Back.Out' })
         if (loaded !== totalBottles) return
-        this.time.delayedCall(850, () => {
+        this.time.delayedCall(650, () => {
           this.say('Goodbye, have a safe trip!', 'Chào tạm biệt, chúc chuyến đi an toàn!')
-          this.instruction.setText('All 10 bottles are loaded! · Đã xếp đủ 10 bình sữa! Chạm START để xe khởi hành!')
-          gameButton(this, 768, 890, 'START', 0xffbd55, () => {
-            playSfx('bong'); lamp.setAlpha(1)
-            this.tweens.add({ targets: truck, y: truck.y - 13, scaleY: .94, duration: 140, yoyo: true, repeat: 3, ease: 'Sine.InOut', onComplete: () => {
-              // Bottles were loaded onto this truck; they must leave with it.
-              this.tweens.add({ targets: [truck, lamp, ...bottles], x: '+=850', duration: 1150, ease: 'Sine.In', onComplete: () => this.scene.restart({ stage: 'finish' }) })
-            } })
-          }, 250)
+          this.instruction.setText('All 10 bottles are loaded! · Đã đủ 10 bình sữa, xe khởi hành!')
+          playSfx('bong'); lamp.setAlpha(1)
+          this.tweens.add({ targets: [truck, lamp, ...bottles], y: '-=10', duration: 130, yoyo: true, repeat: 2, ease: 'Sine.InOut', onComplete: () => {
+            // Completion is awarded only after the truck and its complete load
+            // have crossed the right edge of the game viewport.
+            this.tweens.add({ targets: [truck, lamp, ...bottles], x: '+=1050', duration: 1450, ease: 'Sine.In', onComplete: () => this.scene.restart({ stage: 'finish' }) })
+          } })
         })
       })
     }

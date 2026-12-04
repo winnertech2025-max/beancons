@@ -1,5 +1,12 @@
 import { expect, test } from '@playwright/test'
 
+test('Cow Farm portrait viewport keeps the rotate safeguard', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/', { waitUntil: 'commit' })
+  await expect(page.getByText('Hãy xoay ngang màn hình')).toBeVisible({ timeout: 20_000 })
+  await page.screenshot({ path: testInfo.outputPath('cow-portrait-rotate.png') })
+})
+
 test('Cow Farm completes feed, bucket, milk and ten-bottle delivery with real pointer input', async ({ page }, testInfo) => {
   // The real flow deliberately includes narrated/celebration beats and ten
   // individual bottle drags. Keep the test bounded without cutting it off
@@ -24,14 +31,15 @@ test('Cow Farm completes feed, bucket, milk and ten-bottle delivery with real po
   // child would between taps, before sending the next deliberate tap.
   for (let i = 0; i < 5; i++) { await point(690,615); await page.waitForTimeout(240) }
   await expect.poll(() => page.evaluate(() => window.__HAPPY_FARM_QA__?.objects('CowFarm').some(object => object.text?.includes('Drag the milk bottles onto the truck'))), { timeout: 6_000 }).toBe(true)
+  await page.screenshot({ path: testInfo.outputPath('cow-truck-arrived-focus.png') })
   for (let i = 0; i < 10; i++) {
-    await drag([185 + (i % 5) * 116, 570 + Math.floor(i / 5) * 162], [1050,655])
+    await drag([185 + (i % 5) * 116, 570 + Math.floor(i / 5) * 162], [820,655])
     await page.waitForTimeout(100)
   }
   await page.screenshot({ path: testInfo.outputPath('cow-ten-bottles.png') })
-  await point(768,890); await page.waitForTimeout(1_850)
+  // No START button: the fully loaded truck must depart automatically.
+  await page.waitForTimeout(1_150)
   await page.screenshot({ path: testInfo.outputPath('cow-truck-departing-with-milk.png') })
-  await page.waitForTimeout(550)
-  await expect.poll(() => page.evaluate(() => window.__HAPPY_FARM_QA__?.state().completedActivities.includes('cow-farm'))).toBe(true)
+  await expect.poll(() => page.evaluate(() => window.__HAPPY_FARM_QA__?.state().completedActivities.includes('cow-farm')), { timeout: 4_000 }).toBe(true)
   expect(errors).toEqual([]); expect(failures).toEqual([])
 })
